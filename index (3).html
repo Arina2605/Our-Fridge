@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Fridge</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#f6f7fb;
+color:#1f2937;
+padding-bottom:95px;
+}
+
+header{
+padding:28px 20px 22px;
+background:linear-gradient(135deg,#dff5ff,#eee8ff);
+}
+
+.header-inner{
+max-width:760px;
+margin:auto;
+}
+
+header h1{
+margin:0;
+font-size:32px;
+}
+
+header p{
+margin:8px 0 0;
+color:#64748b;
+}
+
+.container{
+max-width:760px;
+margin:22px auto;
+padding:0 15px;
+}
+
+.page{
+display:none;
+}
+
+.page.active{
+display:block;
+}
+
+.card{
+background:white;
+border-radius:22px;
+padding:22px;
+margin-bottom:16px;
+box-shadow:0 5px 22px rgba(0,0,0,.06);
+}
+
+h2{
+margin:0 0 16px;
+}
+
+.stats{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:10px;
+}
+
+.stat{
+padding:18px 10px;
+border-radius:18px;
+text-align:center;
+margin-bottom:5px;
+}
+
+.stat small{
+color:#64748b;
+}
+
+.blue{background:#e7f5ff}
+.orange{background:#fff3d6}
+.pink{background:#ffe8ee}
+
+.add-row{
+display:flex;
+gap:8px;
+margin-bottom:16px;
+}
+
+input,select{
+padding:13px;
+border:1px solid #dde2e8;
+border-radius:13px;
+font-size:15px;
+background:white;
+}
+
+input{
+flex:1;
+min-width:0;
+}
+
+button{
+border:0;
+border-radius:13px;
+padding:11px 14px;
+cursor:pointer;
+font-size:14px;
+}
+
+.primary{
+background:#6c5ce7;
+color:white;
+font-weight:bold;
+}
+
+.product{
+border-bottom:1px solid #edf0f4;
+padding:15px 0;
+}
+
+.product:last-child{
+border-bottom:0;
+}
+
+.product-top{
+display:flex;
+justify-content:space-between;
+gap:10px;
+align-items:center;
+}
+
+.product-name{
+font-weight:700;
+font-size:17px;
+}
+
+.badge{
+font-size:12px;
+padding:5px 9px;
+border-radius:20px;
+}
+
+.have{
+background:#daf7e5;
+color:#167344;
+}
+
+.low{
+background:#fff0bd;
+color:#8a6310;
+}
+
+.none{
+background:#ffdfe1;
+color:#a52c37;
+}
+
+.actions{
+display:flex;
+flex-wrap:wrap;
+gap:6px;
+margin-top:10px;
+}
+
+.action-have{background:#dcf7e6}
+.action-low{background:#fff0ba}
+.action-none{background:#ffdddf}
+.action-delete{background:#f1f2f4}
+
+.shopping{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:10px;
+padding:14px 0;
+border-bottom:1px solid #edf0f4;
+}
+
+.shopping-left{
+display:flex;
+gap:10px;
+align-items:center;
+}
+
+.empty{
+color:#94a3b8;
+text-align:center;
+padding:20px 5px;
+}
+
+.home-list{
+font-size:17px;
+line-height:2;
+}
+
+.reset{
+width:100%;
+background:#fff0f0;
+color:#b14343;
+margin-top:10px;
+}
+
+.bottom-nav{
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+background:rgba(255,255,255,.96);
+border-top:1px solid #e5e7eb;
+display:flex;
+justify-content:center;
+z-index:100;
+}
+
+.nav-inner{
+width:100%;
+max-width:760px;
+display:grid;
+grid-template-columns:repeat(4,1fr);
+}
+
+.nav{
+background:none;
+padding:13px 4px;
+border-radius:0;
+color:#64748b;
+font-size:12px;
+}
+
+.nav-icon{
+display:block;
+font-size:22px;
+margin-bottom:3px;
+}
+
+.nav.active{
+color:#6c5ce7;
+font-weight:bold;
+}
+.big-shopping{
+width:100%;
+padding:15px;
+background:#6c5ce7;
+color:white;
+font-weight:bold;
+font-size:16px;
+margin-top:15px;
+}
+
+@media(max-width:600px){
+.stats{
+grid-template-columns:1fr 1fr 1fr;
+}
+
+.stat{
+padding:14px 5px;
+}
+
+.add-row{
+flex-direction:column;
+}
+
+.add-row input,
+.add-row select,
+.add-row button{
+width:100%;
+}
+
+header h1{
+font-size:27px;
+}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="header-inner">
+<h1>🧊 Our Fridge ❤️</h1>
+<p>Наш общий домашний помощник</p>
+</div>
+</header>
+
+<main class="container">
+
+<!-- ГЛАВНАЯ -->
+
+<section id="home" class="page active">
+
+<div class="card">
+<h2>🏠 Сегодня дома</h2>
+
+<div class="stats">
+<div class="stat blue">
+<strong id="homeCount">0</strong>
+<small>есть дома</small>
+</div>
+
+<div class="stat orange">
+<strong id="lowCount">0</strong>
+<small>заканчивается</small>
+</div>
+
+<div class="stat pink">
+<strong id="buyCount">0</strong>
+<small>купить</small>
+</div>
+</div>
+<button class="big-shopping" onclick="showPage('shopping')">
+🛒 Открыть список покупок
+</button>
+
+</div>
+
+<div class="card">
+<h2>⚠️ На что обратить внимание</h2>
+<div id="attention"></div>
+</div>
+
+</section>
+
+
+<!-- ХОЛОДИЛЬНИК -->
+
+<section id="fridgePage" class="page">
+
+<div class="card">
+<h2>🧊 Наш холодильник</h2>
+
+<div class="add-row">
+<input id="productInput" placeholder="Добавить продукт...">
+
+<select id="categoryInput">
+<option>🥛 Молочное</option>
+<option>🥦 Овощи</option>
+<option>🍎 Фрукты</option>
+<option>🥩 Мясо</option>
+<option>🥤 Напитки</option>
+<option>🍞 Остальное</option>
+</select>
+
+<button class="primary" onclick="addProduct()">
++ Добавить
+</button>
+</div>
+
+<div id="fridgeList"></div>
+
+</div>
+
+</section>
+
+
+<!-- ПОКУПКИ -->
+
+<section id="shopping" class="page">
+
+<div class="card">
+
+<h2>🛒 Список покупок</h2>
+
+<div class="add-row">
+<input id="shoppingInput" placeholder="Что нужно купить?">
+
+<button class="primary" onclick="addShoppingItem()">
++ Добавить
+</button>
+</div>
+
+<div id="shoppingList"></div>
+
+</div>
+
+</section>
+
+
+<!-- ВСЕГДА ДОМА -->
+
+<section id="favorites" class="page">
+
+<div class="card">
+
+<h2>⭐ Всегда должно быть дома</h2>
+
+<p style="color:#64748b">
+Наши базовые продукты
+</p>
+
+<div class="home-list">
+⭐ Молоко<br>
+⭐ Яйца<br>
+⭐ Хлеб<br>
+⭐ Масло<br>
+⭐ Вода
+</div>
+
+</div>
+
+
+<div class="card">
+
+<h2>⚙️ Настройки разработки</h2>
+
+<p style="color:#64748b">
+Если во время тестирования данные сломались, можно вернуть первоначальные продукты.
+</p>
+
+<button class="reset" onclick="resetData()">
+Сбросить данные
+</button>
+</div>
+
+</section>
+
+</main>
+
+
+<!-- НИЖНЕЕ МЕНЮ -->
+
+<nav class="bottom-nav">
+
+<div class="nav-inner">
+
+<button class="nav active" data-page="home" onclick="showPage('home')">
+<span class="nav-icon">🏠</span>
+Главная
+</button>
+
+<button class="nav" data-page="fridgePage" onclick="showPage('fridgePage')">
+<span class="nav-icon">🧊</span>
+Холодильник
+</button>
+
+<button class="nav" data-page="shopping" onclick="showPage('shopping')">
+<span class="nav-icon">🛒</span>
+Покупки
+</button>
+
+<button class="nav" data-page="favorites" onclick="showPage('favorites')">
+<span class="nav-icon">⭐</span>
+Наше
+</button>
+
+</div>
+
+</nav>
+
+
+script>
+
+const defaults = [
+  { name: "Молоко", category: "🥛 Молочное", status: "Есть" },
+  { name: "Яйца", category: "🍞 Остальное", status: "Есть" },
+  { name: "Сыр", category: "🥛 Молочное", status: "Мало" },
+  { name: "Помидоры", category: "🥦 Овощи", status: "Есть" },
+  { name: "Вода", category: "🥤 Напитки", status: "Есть" }
+];
+
+let products = [];
+let extraShopping = [];
+
+try {
+  products = JSON.parse(localStorage.getItem("ourFridgeV2"));
+} catch (error) {
+  products = null;
+}
+
+if (!Array.isArray(products) || products.length === 0) {
+  products = defaults.map(item => ({ ...item }));
+}
+
+try {
+  extraShopping =
+    JSON.parse(localStorage.getItem("ourShoppingV2"));
+} catch (error) {
+  extraShopping = [];
+}
+
+if (!Array.isArray(extraShopping)) {
+  extraShopping = [];
+}
+
+
+function save() {
+  localStorage.setItem(
+    "ourFridgeV2",
+    JSON.stringify(products)
+  );
+
+  localStorage.setItem(
+    "ourShoppingV2",
+    JSON.stringify(extraShopping)
+  );
+}
+
+
+function showPage(page) {
+
+  document.querySelectorAll(".page").forEach(element => {
+    element.classList.remove("active");
+  });
+
+  const selectedPage = document.getElementById(page);
+
+  if (selectedPage) {
+    selectedPage.classList.add("active");
+  }
+
+  document.querySelectorAll(".nav").forEach(button => {
+    button.classList.remove("active");
+  });
+
+  const selectedNav =
+    document.querySelector('[data-page="' + page + '"]');
+
+  if (selectedNav) {
+    selectedNav.classList.add("active");
+  }
+
+  window.scrollTo(0, 0);
+
+  render();
+}
+
+
+function render() {
+  renderFridge();
+  renderShopping();
+  renderDashboard();
+}
+
+
+function renderFridge() {
+
+  const list = document.getElementById("fridgeList");
+
+  if (!list) return;
+
+  list.innerHTML = "";
+
+  if (products.length === 0) {
+    list.innerHTML =
+      '<div class="empty">Холодильник пока пуст 🧊</div>';
+    return;
+  }
+
+  products.forEach((product, index) => {
+
+    let badgeClass = "have";
+
+    if (product.status === "Мало") {
+      badgeClass = "low";
+    }
+
+    if (product.status === "Нет") {
+      badgeClass = "none";
+    }
+
+    const div = document.createElement("div");
+    div.className = "product";
+
+    div.innerHTML = `
+      <div class="product-top">
+
+        <div>
+          <div class="product-name">
+            ${escapeHtml(product.name)}
+          </div>
+
+          <div style="color:#94a3b8;font-size:13px;margin-top:4px">
+            ${escapeHtml(product.category)}
+          </div>
+        </div>
+
+        <span class="badge ${badgeClass}">
+          ${escapeHtml(product.status)}
+        </span>
+
+      </div>
+
+      <div class="actions">
+
+        <button
+          class="action-have"
+          onclick="setStatus(${index}, 'Есть')">
+          🟢 Есть
+        </button>
+
+        <button
+          class="action-low"
+          onclick="setStatus(${index}, 'Мало')">
+          🟡 Мало
+        </button>
+
+        <button
+          class="action-none"
+          onclick="setStatus(${index}, 'Нет')">
+          🔴 Нет
+        </button>
+
+        <button
+          class="action-delete"
+          onclick="deleteProduct(${index})">
+          ✕
+        </button>
+
+      </div>
+    `;
+
+    list.appendChild(div);
+  });
+}
+
+
+function renderShopping() {
+
+  const list = document.getElementById("shoppingList");
+
+  if (!list) return;
+
+  list.innerHTML = "";
+
+  products.forEach((product, index) => {
+
+    if (product.status === "Нет") {
+
+      const div = document.createElement("div");
+      div.className = "shopping";
+
+      div.innerHTML = `
+        <div class="shopping-left">
+          <span>🛒</span>
+
+          <div>
+            <strong>${escapeHtml(product.name)}</strong>
+
+            <div style="font-size:12px;color:#94a3b8">
+              Из холодильника
+            </div>
+          </div>
+        </div>
+
+        <button
+          class="action-have"
+          onclick="boughtProduct(${index})">
+          ✓ Куплено
+        </button>
+      `;
+
+      list.appendChild(div);
+    }
+  });
+
+  extraShopping.forEach((item, index) => {
+
+    const div = document.createElement("div");
+    div.className = "shopping";
+
+    div.innerHTML = `
+      <div class="shopping-left">
+        <span>🛍️</span>
+        <strong>${escapeHtml(item)}</strong>
+      </div>
+
+      <button
+        class="action-have"
+        onclick="boughtExtra(${index})">
+        ✓ Куплено
+      </button>
+    `;
+
+    list.appendChild(div);
+  });
+
+  if (list.innerHTML === "") {
+    list.innerHTML =
+      '<div class="empty">🎉 Список покупок пуст</div>';
+  }
+}
+
+
+function renderDashboard() {
+
+  const homeCount =
+    products.filter(product =>
+      product.status === "Есть"
+    ).length;
+
+  const lowCount =
+    products.filter(product =>
+      product.status === "Мало"
+    ).length;
+
+  const buyCount =
+    products.filter(product =>
+      product.status === "Нет"
+    ).length + extraShopping.length;
+
+
+  document.getElementById("homeCount").textContent =
+    homeCount;
+
+  document.getElementById("lowCount").textContent =
+    lowCount;
+
+  document.getElementById("buyCount").textContent =
+    buyCount;
+
+
+  const attention =
+    document.getElementById("attention");
+
+  attention.innerHTML = "";
+
+  const lowProducts =
+    products.filter(product =>
+      product.status === "Мало"
+    );
+
+  const missingProducts =
+    products.filter(product =>
+      product.status === "Нет"
+    );
+
+
+  if (
+    lowProducts.length === 0 &&
+    missingProducts.length === 0
+  ) {
+    attention.innerHTML =
+      '<div class="empty">✨ Всё выглядит отлично</div>';
+
+    return;
+  }
+
+
+  lowProducts.forEach(product => {
+
+    const div = document.createElement("div");
+    div.className = "shopping";
+
+    div.innerHTML = `
+      <span>
+        🟡 ${escapeHtml(product.name)}
+      </span>
+
+      <span>
+        Заканчивается
+      </span>
+    `;
+
+    attention.appendChild(div);
+  });
+
+
+  missingProducts.forEach(product => {
+
+    const div = document.createElement("div");
+    div.className = "shopping";
+
+    div.innerHTML = `
+      <span>
+        🔴 ${escapeHtml(product.name)}
+      </span>
+
+      <span>
+        Нужно купить
+      </span>
+    `;
+
+    attention.appendChild(div);
+  });
+}
+
+
+function addProduct() {
+
+  const input =
+    document.getElementById("productInput");
+
+  const category =
+    document.getElementById("categoryInput");
+
+  const name = input.value.trim();
+
+  if (name === "") return;
+
+  products.push({
+    name: name,
+    category: category.value,
+    status: "Есть"
+  });
+
+  input.value = "";
+
+  save();
+  render();
+}
+
+
+function setStatus(index, status) {
+  products[index].status = status;
+  save();
+  render();
+}
+
+
+function deleteProduct(index) {
+  products.splice(index, 1);
+  save();
+  render();
+}
+
+
+function addShoppingItem() {
+
+  const input =
+    document.getElementById("shoppingInput");
+
+  const value = input.value.trim();
+
+  if (value === "") return;
+
+  extraShopping.push(value);
+
+  input.value = "";
+
+  save();
+  render();
+}
+
+
+function boughtProduct(index) {
+  products[index].status = "Есть";
+  save();
+  render();
+}
+
+
+function boughtExtra(index) {
+  extraShopping.splice(index, 1);
+  save();
+  render();
+}
+
+
+function resetData() {
+
+  products =
+    defaults.map(item => ({ ...item }));
+
+  extraShopping = [];
+
+  save();
+  render();
+  showPage("home");
+}
+
+
+function escapeHtml(text) {
+
+  return String(text)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+
+render();
+
+</script>
+</body>
+</html>
